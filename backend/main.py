@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from database import criar_tabelas, get_session
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from models import Mapa
 from sqlmodel import Session, select
 
@@ -27,3 +27,12 @@ def criar_mapa(mapa: Mapa, session: Annotated[Session, Depends(get_session)]):
 @app.get("/mapas")
 def listar_mapas(session: Annotated[Session, Depends(get_session)]):
     return session.exec(select(Mapa)).all()
+
+
+@app.get("/mapas/{mapa_id}")
+def ver_mapa(mapa_id: int, session: Annotated[Session, Depends(get_session)]):
+    mapa = session.get(Mapa, mapa_id)
+    if mapa is None:
+        raise HTTPException(status_code=404, detail="Mapa não encontrado")
+
+    return mapa
