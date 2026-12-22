@@ -25,3 +25,9 @@ class PontoCriar(SQLModel):
     nome: str
     x: float = 0
     y: float = 0
+
+
+class ConexaoCriar(SQLModel):
+    origem_id: int
+    destino_id: int
+    custo: float = Field(gt=0)
