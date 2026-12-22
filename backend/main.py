@@ -36,3 +36,15 @@ def ver_mapa(mapa_id: int, session: Annotated[Session, Depends(get_session)]):
         raise HTTPException(status_code=404, detail="Mapa não encontrado")
 
     return mapa
+
+
+@app.delete("/mapas/{mapa_id}")
+def apagar_mapa(mapa_id: int, session: Annotated[Session, Depends(get_session)]):
+    mapa = session.get(Mapa, mapa_id)
+    if mapa is None:
+        raise HTTPException(status_code=404, detail="Mapa não encontrado")
+
+    session.delete(mapa)
+    session.commit()
+
+    return {"mensagem": "Mapa apagado"}
