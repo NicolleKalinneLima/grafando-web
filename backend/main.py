@@ -3,7 +3,7 @@ from typing import Annotated
 
 from database import criar_tabelas, get_session
 from fastapi import Depends, FastAPI, HTTPException
-from models import Mapa
+from models import Mapa, Ponto, PontoCriar
 from sqlmodel import Session, select
 
 
@@ -48,3 +48,22 @@ def apagar_mapa(mapa_id: int, session: Annotated[Session, Depends(get_session)])
     session.commit()
 
     return {"mensagem": "Mapa apagado"}
+
+
+@app.post("/mapas/{mapa_id}/pontos")
+def adicionar_ponto(
+    mapa_id: int,
+    dados: PontoCriar,
+    session: Annotated[Session, Depends(get_session)],
+):
+    mapa = session.get(Mapa, mapa_id)
+    if mapa is None:
+        raise HTTPException(status_code=404, detail="Mapa não encontrado")
+    ponto = Ponto(mapa_id=mapa_id, nome=dados.nome, x=dados.x, y=dados.y)
+
+    session.add(ponto)
+    session.commit()
+    session.refresh(ponto)
+    return ponto
+
+    

@@ -20,3 +20,8 @@ class Conexao(SQLModel, table=True):
     origem_id: int = Field(foreign_key="ponto.id")
     destino_id: int = Field(foreign_key="ponto.id")
     custo: float
+
+class PontoCriar(SQLModel):
+    nome: str
+    x: float = 0
+    y: float = 0
